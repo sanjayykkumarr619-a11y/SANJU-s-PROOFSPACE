@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StackLog — Developer Portfolio Vault</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Remix Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <!-- Logo -->
+      <div class="nav-logo">
+        <div class="logo-icon">
+          <i class="ri-stack-line"></i>
+        </div>
+        <span class="logo-text">Stack<span class="logo-accent">Log</span></span>
+      </div>
+
+      <!-- Nav Tabs -->
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="projects" onclick="switchTab('projects')">
+          <i class="ri-code-box-line"></i>
+          <span>Projects</span>
+        </button>
+        <button class="nav-tab" data-tab="certificates" onclick="switchTab('certificates')">
+          <i class="ri-award-line"></i>
+          <span>Certificates</span>
+        </button>
+      </div>
+
+      <!-- Nav Actions -->
+      <div class="nav-actions">
+        <!-- Search -->
+        <div class="search-wrapper">
+          <i class="ri-search-line search-icon"></i>
+          <input
+            type="text"
+            id="globalSearch"
+            class="search-input"
+            placeholder="Search..."
+            oninput="handleSearch(this.value)"
+          />
+        </div>
+
+        <!-- Add Buttons -->
+        <button class="btn-primary" id="addProjectBtn" onclick="openProjectModal()">
+          <i class="ri-add-line"></i>
+          <span>Add Project</span>
+        </button>
+        <button class="btn-secondary" id="addCertBtn" onclick="openCertModal()" style="display:none;">
+          <i class="ri-add-line"></i>
+          <span>Add Certificate</span>
+        </button>
+
+        <!-- Mobile Menu -->
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+          <i class="ri-menu-3-line"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Dropdown -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="mobile-tab active" data-tab="projects" onclick="switchTab('projects'); toggleMobileMenu()">
+        <i class="ri-code-box-line"></i> Projects
+      </button>
+      <button class="mobile-tab" data-tab="certificates" onclick="switchTab('certificates'); toggleMobileMenu()">
+        <i class="ri-award-line"></i> Certificates
+      </button>
+      <div class="mobile-search-wrapper">
+        <i class="ri-search-line"></i>
+        <input type="text" placeholder="Search..." oninput="handleSearch(this.value)" />
+      </div>
+      <button class="btn-primary w-full" onclick="openProjectModal(); toggleMobileMenu()" id="mobileAddProject">
+        <i class="ri-add-line"></i> Add Project
+      </button>
+      <button class="btn-secondary w-full" onclick="openCertModal(); toggleMobileMenu()" id="mobileAddCert" style="display:none;">
+        <i class="ri-add-line"></i> Add Certificate
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       MAIN CONTENT
+  ============================================================ -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD / HERO ── -->
+    <section class="dashboard-hero">
+      <div class="hero-text">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>Your Portfolio Vault</span>
+        </div>
+        <h1 class="hero-title">
+          Manage Your<br/>
+          <span class="gradient-text">Developer Assets</span>
+        </h1>
+        <p class="hero-subtitle">Store, showcase, and manage your projects and certificates in one premium space.</p>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon projects-icon">
+            <i class="ri-code-box-line"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="statProjects">0</span>
+            <span class="stat-label">Projects</span>
+          </div>
+          <div class="stat-glow projects-glow"></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon certs-icon">
+            <i class="ri-award-line"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="statCerts">0</span>
+            <span class="stat-label">Certificates</span>
+          </div>
+          <div class="stat-glow certs-glow"></div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon tech-icon">
+            <i class="ri-cpu-line"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-number" id="statTech">0</span>
+            <span class="stat-label">Technologies</span>
+          </div>
+          <div class="stat-glow tech-glow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PROJECTS SECTION ── -->
+    <section class="content-section" id="projectsSection">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">Projects</h2>
+          <span class="section-count" id="projectCount">0</span>
+        </div>
+        <div class="section-filters">
+          <div class="filter-search">
+            <i class="ri-search-line"></i>
+            <input
+              type="text"
+              id="projectSearch"
+              placeholder="Search projects..."
+              oninput="filterProjects(this.value)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="cards-grid" id="projectsGrid">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="projectsEmpty">
+        <div class="empty-icon">
+          <i class="ri-code-box-line"></i>
+        </div>
+        <h3 class="empty-title">No projects added yet</h3>
+        <p class="empty-desc">Start building your portfolio vault by adding your first project.</p>
+        <button class="btn-primary" onclick="openProjectModal()">
+          <i class="ri-add-line"></i>
+          Add Your First Project
+        </button>
+      </div>
+    </section>
+
+    <!-- ── CERTIFICATES SECTION ── -->
+    <section class="content-section hidden" id="certificatesSection">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2 class="section-title">Certificates</h2>
+          <span class="section-count" id="certCount">0</span>
+        </div>
+        <div class="section-filters">
+          <div class="filter-search">
+            <i class="ri-search-line"></i>
+            <input
+              type="text"
+              id="certSearch"
+              placeholder="Search certificates..."
+              oninput="filterCerts(this.value)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Certificates Grid -->
+      <div class="cards-grid certs-grid" id="certsGrid">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="certsEmpty">
+        <div class="empty-icon">
+          <i class="ri-award-line"></i>
+        </div>
+        <h3 class="empty-title">No certificates stored yet</h3>
+        <p class="empty-desc">Add your certifications to showcase your achievements and skills.</p>
+        <button class="btn-primary" onclick="openCertModal()">
+          <i class="ri-add-line"></i>
+          Add Your First Certificate
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       PROJECT MODAL (Add / Edit)
+  ============================================================ -->
+  <div class="modal-overlay" id="projectModalOverlay" onclick="closeProjectModal(event)">
+    <div class="modal-box" id="projectModal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon"><i class="ri-code-box-line"></i></div>
+          <h2 class="modal-title" id="projectModalTitle">Add Project</h2>
+        </div>
+        <button class="modal-close" onclick="closeProjectModal()">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <form class="modal-form" id="projectForm" onsubmit="saveProject(event)">
+        <!-- Hidden ID field -->
+        <input type="hidden" id="projectId" />
+
+        <!-- Thumbnail Upload -->
+        <div class="form-group upload-group">
+          <div class="upload-area" id="projectUploadArea" onclick="document.getElementById('projectThumbnail').click()">
+            <div class="upload-preview" id="projectPreview">
+              <div class="upload-placeholder">
+                <i class="ri-image-add-line"></i>
+                <span>Click to upload thumbnail</span>
+                <small>PNG, JPG, WebP supported</small>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="projectThumbnail" accept="image/*" style="display:none;" onchange="previewProjectImage(event)" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Project Title <span class="required">*</span></label>
+            <input type="text" id="projectTitle" class="form-input" placeholder="e.g. AI Chatbot Dashboard" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description <span class="required">*</span></label>
+          <textarea id="projectDesc" class="form-textarea" placeholder="Describe your project, its purpose, and what you built..." required rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Tech Stack</label>
+          <div class="tags-input-wrapper" id="projectTagsWrapper">
+            <div class="tags-container" id="projectTagsContainer"></div>
+            <input
+              type="text"
+              class="tags-input"
+              id="projectTagsInput"
+              placeholder="Type a technology and press Enter..."
+              onkeydown="addProjectTag(event)"
+            />
+          </div>
+          <small class="form-hint">Press Enter or comma to add a technology</small>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label class="form-label">GitHub Link</label>
+            <div class="input-icon-wrapper">
+              <i class="ri-github-line"></i>
+              <input type="url" id="projectGithub" class="form-input with-icon" placeholder="https://github.com/..." />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Live Demo</label>
+            <div class="input-icon-wrapper">
+              <i class="ri-external-link-line"></i>
+              <input type="url" id="projectDemo" class="form-input with-icon" placeholder="https://yourproject.com" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeProjectModal()">Cancel</button>
+          <button type="submit" class="btn-primary">
+            <i class="ri-save-line"></i>
+            <span id="projectSubmitText">Save Project</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CERTIFICATE MODAL (Add / Edit)
+  ============================================================ -->
+  <div class="modal-overlay" id="certModalOverlay" onclick="closeCertModal(event)">
+    <div class="modal-box" id="certModal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-icon cert-icon-modal"><i class="ri-award-line"></i></div>
+          <h2 class="modal-title" id="certModalTitle">Add Certificate</h2>
+        </div>
+        <button class="modal-close" onclick="closeCertModal()">
+          <i class="ri-close-line"></i>
+        </button>
+      </div>
+
+      <form class="modal-form" id="certForm" onsubmit="saveCert(event)">
+        <input type="hidden" id="certId" />
+
+        <!-- Certificate Image Upload -->
+        <div class="form-group upload-group">
+          <div class="upload-area cert-upload" id="certUploadArea" onclick="document.getElementById('certImage').click()">
+            <div class="upload-preview" id="certPreview">
+              <div class="upload-placeholder">
+                <i class="ri-medal-line"></i>
+                <span>Click to upload certificate image</span>
+                <small>PNG, JPG, WebP supported</small>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="certImage" accept="image/*" style="display:none;" onchange="previewCertImage(event)" />
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label class="form-label">Certificate Title <span class="required">*</span></label>
+            <input type="text" id="certTitle" class="form-input" placeholder="e.g. AWS Solutions Architect" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Issuer <span class="required">*</span></label>
+            <input type="text" id="certIssuer" class="form-input" placeholder="e.g. Amazon Web Services" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label class="form-label">Issue Date <span class="required">*</span></label>
+            <input type="date" id="certDate" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Verify Link</label>
+            <div class="input-icon-wrapper">
+              <i class="ri-links-line"></i>
+              <input type="url" id="certVerify" class="form-input with-icon" placeholder="https://verify.example.com/..." />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Skills Learned</label>
+          <div class="tags-input-wrapper" id="certTagsWrapper">
+            <div class="tags-container" id="certTagsContainer"></div>
+            <input
+              type="text"
+              class="tags-input"
+              id="certTagsInput"
+              placeholder="Type a skill and press Enter..."
+              onkeydown="addCertTag(event)"
+            />
+          </div>
+          <small class="form-hint">Press Enter or comma to add a skill</small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeCertModal()">Cancel</button>
+          <button type="submit" class="btn-primary cert-btn">
+            <i class="ri-save-line"></i>
+            <span id="certSubmitText">Save Certificate</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CERTIFICATE PREVIEW MODAL
+  ============================================================ -->
+  <div class="modal-overlay preview-overlay" id="certPreviewOverlay" onclick="closeCertPreview(event)">
+    <div class="preview-modal" id="certPreviewModal">
+      <button class="modal-close preview-close" onclick="closeCertPreview()">
+        <i class="ri-close-line"></i>
+      </button>
+
+      <div class="preview-content">
+        <div class="preview-image-wrapper">
+          <img src="" alt="Certificate" id="previewCertImage" class="preview-cert-image" />
+        </div>
+        <div class="preview-details">
+          <div class="preview-badge">
+            <i class="ri-award-fill"></i>
+            <span>Certificate of Achievement</span>
+          </div>
+          <h2 class="preview-title" id="previewCertTitle"></h2>
+          <div class="preview-meta">
+            <div class="preview-meta-item">
+              <i class="ri-building-line"></i>
+              <span id="previewCertIssuer"></span>
+            </div>
+            <div class="preview-meta-item">
+              <i class="ri-calendar-line"></i>
+              <span id="previewCertDate"></span>
+            </div>
+          </div>
+          <div class="preview-skills" id="previewCertSkills"></div>
+          <a href="#" id="previewVerifyBtn" class="btn-primary preview-verify-btn" target="_blank" rel="noopener">
+            <i class="ri-external-link-line"></i>
+            Verify Credential
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       DELETE CONFIRMATION MODAL
+  ============================================================ -->
+  <div class="modal-overlay" id="deleteModalOverlay" onclick="closeDeleteModal(event)">
+    <div class="modal-box delete-modal" id="deleteModal">
+      <div class="delete-icon-wrap">
+        <i class="ri-delete-bin-6-line"></i>
+      </div>
+      <h3 class="delete-title">Delete <span id="deleteItemType">Item</span>?</h3>
+      <p class="delete-desc">This action cannot be undone. This will permanently remove "<strong id="deleteItemName"></strong>" from your vault.</p>
+      <div class="delete-actions">
+        <button class="btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn" onclick="confirmDelete()">
+          <i class="ri-delete-bin-6-line"></i>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
